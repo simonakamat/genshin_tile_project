@@ -517,11 +517,11 @@ const RAW_CHARS = [
   ["Lisa","electro"],["Razor","electro"],["Beidou","electro"],["Fischl","electro"],["Keqing","electro"],
   ["Raiden","electro"],["Sara","electro"],["Yae Miko","electro"],["Kuki / Shinobu","electro"],["Dori","electro"],
   ["Cyno","electro"],["Clorinde","electro"],["Sethos","electro"],["Ororon","electro"],["Iansan","electro"],
-  ["Alyosha","electro"],["Flins","electro"],["Varesa","electro"],["Ineffa","electro"],["Mitya","electro"],["Valeriy","electro"],
+  ["Alyosha","electro"],["Flins","electro"],["Varesa","electro"],["Ineffa","electro"],["Mitya","electro"],["Valeriy","electro"],["Danica","electro"],
   ["Kaeya","cryo"],["Chongyun","cryo"],["Qiqi","cryo"],["Diona","cryo"],["Ganyu","cryo"],
   ["Rosaria","cryo"],["Eula","cryo"],["Ayaka","cryo"],["Aloy","cryo"],["Shenhe","cryo"],
   ["Layla","cryo"],["Mika","cryo"],["Freminet","cryo"],["Wriothesley","cryo"],["Charlotte","cryo"],
-  ["Citlali","cryo"],["Odette","cryo"],["Escoffier","cryo"],["Lohen","cryo"],["Sandrone","cryo"],["Skirk","cryo"],
+  ["Citlali","cryo"],["Odette","cryo"],["Escoffier","cryo"],["Lohen","cryo"],["Sandrone","cryo"],["Skirk","cryo"], ["Anastasya","cryo"],
   ["Ningguang","geo"],["Noelle","geo"],["Zhongli","geo"],["Albedo","geo"],["Yunjin","geo"],
   ["Itto","geo"],["Gorou","geo"],["Navia","geo"],["Chiori","geo"],["Kachina","geo"],["Xilonen","geo"],
   ["Zibai","geo"],["Illuga","geo"],["Linnea","geo"],
@@ -553,6 +553,8 @@ const WEIGHTED_PROBS = {
   K:0.0307,L:0.0538,M:0.0269,N:0.0788,O:0.0586,P:0.0125,Q:0.0154,R:0.0471,S:0.0327,T:0.0346,
   U:0.0413,V:0.0192,W:0.0144,X:0.0173,Y:0.0365,Z:0.0192
 };
+
+  
 function weightedLetter(){
   let r = Math.random();
   for(const letter of ALPHA){ r -= WEIGHTED_PROBS[letter]; if(r <= 0) return letter; }
