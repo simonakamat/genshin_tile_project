@@ -548,15 +548,29 @@ const PLAYER_COLORS = ['var(--pyro)','var(--hydro)','var(--electro)','var(--dend
 
 /* ================= Weighted tile distribution ================= */
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const WEIGHTED_PROBS = {
-  A:0.1095,B:0.0211,C:0.0336,D:0.0279,E:0.0730,F:0.0231,G:0.0279,H:0.0413,I:0.0893,J:0.0144,
-  K:0.0307,L:0.0538,M:0.0269,N:0.0788,O:0.0586,P:0.0125,Q:0.0154,R:0.0471,S:0.0327,T:0.0346,
-  U:0.0413,V:0.0192,W:0.0144,X:0.0173,Y:0.0365,Z:0.0192
-};
+const ROSTER_WEIGHT = 0.7, SMOOTHING = 0.3;   // 70% roster letter frequency + 30% even spread
 
-  
+// Calculated from RAW_CHARS on page load, so new characters update the weights automatically.
+const WEIGHTED_PROBS = (() => {
+  const counts = Object.fromEntries(ALPHA.map(l => [l, 0]));
+  const words = [];
+  RAW_CHARS.forEach(([display]) => {
+    if(display.includes("Childe")) words.push("Childe", "Tartaglia");
+    else if(display.includes("Kuki")) words.push("Kuki", "Shinobu");
+    else words.push(display);
+  });
+  let total = 0;
+  words.forEach(w => {
+    for(const ch of w.toUpperCase().replace(/[^A-Z]/g, "")){ counts[ch]++; total++; }
+  });
+  const probs = {};
+  ALPHA.forEach(l => probs[l] = ROSTER_WEIGHT * (counts[l] / total) + SMOOTHING / ALPHA.length);
+  return probs;
+})();
+const WEIGHT_TOTAL = ALPHA.reduce((sum, l) => sum + WEIGHTED_PROBS[l], 0);
+
 function weightedLetter(){
-  let r = Math.random();
+  let r = Math.random() * WEIGHT_TOTAL;
   for(const letter of ALPHA){ r -= WEIGHTED_PROBS[letter]; if(r <= 0) return letter; }
   return ALPHA[ALPHA.length - 1];
 }
@@ -1189,13 +1203,18 @@ function getRuns(lineArr){
 function findMatchesInLine(lineArr, dir, index){
   const matches = [];
   getRuns(lineArr).forEach(run => {
-    const text = run.text;
+    const text = run.text, runMatches = [];
     for(let start = 0; start < text.length; start++){
       for(let end = start + 2; end <= text.length; end++){
         const sub = text.slice(start, end);
-        if(WORD_SET.has(sub)) matches.push({ dir, lineIndex:index, start:run.start + start, end:run.start + end - 1, word:sub });
+        if(WORD_SET.has(sub)) runMatches.push({ dir, lineIndex:index, start:run.start + start, end:run.start + end - 1, word:sub });
       }
     }
+    // Skip names that sit entirely inside a longer name (e.g. KUKI inside KUKISHINOBU)
+    runMatches.forEach(m => {
+      const inside = runMatches.some(o => o !== m && o.start <= m.start && o.end >= m.end && (o.end - o.start) > (m.end - m.start));
+      if(!inside) matches.push(m);
+    });
   });
   return matches;
 }
